@@ -1,0 +1,21 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      - echo "Install phase started on $(date)"
+  build:
+    commands:
+      - echo "Build phase started"
+      - mkdir -p dist
+      - cp index.html dist/index.html
+  post_build:
+    commands:
+      - echo "Build completed on $(date)"
+      - aws s3 sync dist/ "s3://$SITE_BUCKET/" --delete
+      - aws cloudfront create-invalidation --distribution-id "$CF_DIST_ID" --paths "/*"
+
+artifacts:
+  files:
+    - '**/*'
+  base-directory: dist
